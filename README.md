@@ -1,8 +1,8 @@
-# A Lean proof that non-abelian locally free groups have trivial Frattini subgroup
+# On the Frattini subgroup of locally free groups
 
 [Paper](paper.pdf) · [Lean statement](FrattiniChallenge.lean) · [Lean proof](Frattini)
 
-This repository proves in Lean 4 that every non-abelian locally free group has trivial Frattini subgroup. After finishing the proof, we found an earlier, unverified [preprint by Adam Henriksson](https://doi.org/10.5281/zenodo.24878978), dated 5 December 2026, that proves the same theorem.
+This repository proves in Lean 4 that every non-abelian locally free group has trivial Frattini subgroup. After finishing the proof, we found an earlier, unverified [preprint by Adam Henriksson](https://doi.org/10.5281/zenodo.24878978), posted on 5 December 2026, that proves the same theorem.
 
 **The question it answers** ([Kourovka Notebook](https://arxiv.org/abs/1401.0300), 17.115, J. Wiegold): "Can a locally free non-abelian group have non-trivial Frattini subgroup?" No.
 
