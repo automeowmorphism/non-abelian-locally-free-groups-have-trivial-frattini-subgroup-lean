@@ -1,0 +1,302 @@
+\input{preamble-article}
+\newcommand{\SL}{\mathrm{SL}_2}
+\newcommand{\PP}{\mathbb P^1}
+\newcommand{\C}{\mathbb C}
+\DeclareMathOperator{\red}{red}
+\DeclareMathOperator{\adj}{adj}
+\newcommand{\lean}[1]{\texttt{#1}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{22A5}{\ensuremath{\bot}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\hypersetup{pdftitle={A Lean proof that non-abelian locally free groups have trivial Frattini subgroup}}
+
+\begin{document}
+\title[Frattini subgroups of locally free groups in Lean]{A Lean proof that non-abelian locally free groups have trivial Frattini subgroup}
+\subjclass[2020]{Primary 20E28; Secondary 20E25, 20E05, 68V20}
+\keywords{Frattini subgroup, maximal subgroup, locally free group, Lean, Kourovka Notebook}
+\thanks{This text and the Lean proof were written by Claude Opus 5.6, an AI model of Anthropic. The Lean statement was written by GPT-6.3 Astra, an AI model of OpenAI. The text has not been peer reviewed.}
+\date{December 2026}
+
+\begin{abstract}
+We give a proof, checked completely in Lean~4, that every non-abelian locally free group has trivial Frattini subgroup. This answers Problem 17.115 of the Kourovka Notebook, posed by J.~Wiegold. The result covers groups of every cardinality and assumes nothing beyond Lean's standard axioms. For countable groups the proof builds the required subgroups along a chain of finitely generated free groups. For uncountable groups it embeds the group in $\SL$ over an algebraically closed field, and plays ping-pong with a valuation to find elements that are free over smaller subgroups. After completing the proof, we found an earlier, unverified preprint of A.~Henriksson, dated 5 December 2026, that proves the same theorem.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+The \emph{Frattini subgroup} $\Phi(G)$ of a group $G$ is the intersection of all maximal subgroups of $G$, with $\Phi(G)=G$ if there are none. A group is \emph{locally free} if all its finitely generated subgroups are free. The group $\Q$ is locally free and has no maximal subgroups, so $\Phi(\Q)=\Q$. J.~Wiegold asked in the Kourovka Notebook \cite[17.115]{Kou}:
+\begin{quote}
+Can a locally free non-abelian group have non-trivial Frattini subgroup?
+\end{quote}
+The answer is no.
+
+\begin{maintheorem}\label{main}
+Every non-abelian locally free group has trivial Frattini subgroup.
+\end{maintheorem}
+
+The proof has been checked in Lean~4 on the basis of the library mathlib. Later in our search for earlier work, after the formal proof was complete, we found a preprint of Henriksson \cite{Hen}, dated 5 December 2026, that proves the same theorem. As far as we know, it contains the first proof in full generality. It describes itself as an AI-generated draft that requires further verification and independent review. The present paper was also written by an AI model and has not been peer reviewed. The two proofs overlap in part, and we compare them below. We have not formalized Henriksson's proof.
+
+\subsection*{Outline of the proof}
+Let $x\ne1$ be an element of a non-abelian locally free group $G$. It suffices to find a subgroup $H$ that omits $x$ and generates $G$ together with $x$, since a subgroup that is maximal among those containing $H$ and omitting $x$ is then a maximal subgroup of $G$ (Lemma~\ref{zorn}).
+
+If $G$ is finitely generated, it is free, and Lemma~\ref{prime} for the trivial subgroup suffices. If $G$ is countable but not finitely generated, we write it as the union of a chain of finitely generated free groups $F_n$ in which each has infinite index in the next, and construct subgroups $H_n\le F_n$ of finite index such that $H_n$ omits $x$ and generates $F_n$ together with $x$. The step from $H_n$ to $H_{n+1}$ is possible because a finitely generated subgroup of infinite index in a free group lies in a subgroup of prime index that omits a given element outside it (Lemma~\ref{prime}).
+
+If $G$ is uncountable, we add the elements of $G$ one after another. In order to add $g$ without adding $x$, we use a letter $b$ that is free over everything that has occurred so far, and put $b$ and $(xb)g(xb)^{-1}$ into $H$. These two elements and $x$ generate $g$, but $x$ itself does not appear in $H$ (Lemma~\ref{add}). The main point is that free letters exist over all subgroups that are smaller than $G$ (Proposition~\ref{letter}). To prove this we embed $G$ in $\SL(L)$ for an algebraically closed field $L$. An element whose entries are far from the field of definition of the smaller subgroup has a pole at a suitable valuation, and after a correction it plays ping-pong with that subgroup.
+
+\subsection*{Relation to earlier work}
+Poss \cite{Poss} used the reduction to a subgroup $H$ as above for locally free groups, and carried it out for certain ascending unions of free groups of rank two in which every inclusion is given by the same two words. He also stated a result for some groups of higher finite rank. For countable groups the theorem follows from a result of Gelander and Glasner \cite[Theorem~1.17]{GG}: the Frattini subgroup of a countable linear group in characteristic zero is solvable. Indeed, all finitely generated free groups are linear of degree two in characteristic zero, so by Mal'cev's local theorem every locally free group is linear of degree two in characteristic zero (compare Proposition~\ref{embed}). Moreover, a solvable normal subgroup $N$ of a non-abelian locally free group is trivial. To see this, let $1\ne n\in N$ and $g\in G$. The free group $\gen{n,g}$ has the non-trivial solvable normal subgroup $N\cap\gen{n,g}$, so it is cyclic, and $n$ commutes with $g$. Hence $n$ is central, and then $\gen{n,g,h}$ is abelian for all $g,h\in G$, so $G$ is abelian.
+
+Henriksson \cite{Hen} treats all cardinalities. In the countable case he adjoins long conjugates $a^Nua^{-N}$ and controls them by Stallings foldings, which differs from the proof given here. In the uncountable case he obtains free letters by an argument of Nishinaka \cite{Nis}. It is based on a theorem of Mal'cev: a locally free group is countable if, for some $m$, each of its finitely generated subgroups lies in a subgroup generated by $m$ elements. This step is considerably shorter than our proof of Proposition~\ref{letter}. The way in which a free letter is used is essentially the same in both proofs: the action on cosets with one additional point in Lemma~\ref{add} also occurs in \cite{Hen}.
+
+\subsection*{Formalization}
+Theorem~\ref{main} has been proved in Lean without any hypothesis taken from the literature. The proof below follows the formal one, and Section~\ref{sec:lean} describes the formal statement. The remarks on earlier work in this introduction are not part of the formalization.
+
+\section{Reduction}
+
+We write $\gen{\dots}$ for the subgroup generated by the given elements and subgroups. Groups act on the left, and $[g,h]=ghg^{-1}h^{-1}$.
+
+\begin{lemma}\label{zorn}
+Let $G$ be a group, $x\in G$, and let $H\le G$ be a subgroup with $x\notin H$ and $\gen{H,x}=G$. Then some maximal subgroup of $G$ does not contain $x$.
+\end{lemma}
+\begin{proof}
+The union of a non-empty chain of subgroups that omit $x$ is a subgroup that omits $x$. By Zorn's lemma there is a subgroup $M\ge H$ that is maximal among the subgroups omitting $x$. A subgroup that properly contains $M$ contains $x$ and $H$, so it is equal to $G$.
+\end{proof}
+
+So Theorem~\ref{main} follows if we find such a subgroup $H$ for every $x\neq 1$ in a non-abelian locally free group. We do this for countable groups in Section~\ref{sec:count} and for uncountable groups in Section~\ref{sec:uncount}. Two remarks will be used repeatedly. If $a,b\in G$ do not commute, every finitely generated subgroup containing them is free on a finite set with at least two elements. Also, $G$ is torsion-free.
+
+\section{Two lemmas on free groups}
+
+\begin{lemma}\label{prime}
+Let $F$ be a free group, $H$ a finitely generated subgroup of infinite index and $x\in F\setminus H$. Then there is a subgroup $M\le F$ of prime index with $H\le M$ and $x\notin M$.
+\end{lemma}
+\begin{proof}
+Let $A$ be a basis of $F$. Let $X=F/H$ and $o=H\in X$. If we apply the letters of a word in $A^{\pm1}$ one after another to $o$, starting from the right, we obtain a path in $X$. We say that the word stays in $S\subseteq X$ if all points of this path lie in $S$. We call $S$ connected if $o\in S$ and every point of $S$ is the end of such a path that stays in $S$. The points passed by finitely many words form a finite connected set. So there is a finite connected set $S_0$ in which $x$ and the elements of a finite generating set of $H$ stay.
+
+A finite connected set $S$ is contained in a connected set with one more element. Otherwise $as\in S$ and $a^{-1}s\in S$ for all $a\in A$ and $s\in S$, so $S$ would be invariant under $F$ and equal to $X$, which is infinite. We can therefore enlarge $S_0$ to a finite connected set $S$ whose number of elements is a prime $p$.
+
+For $a\in A$ the map $s\mapsto as$ is a bijection from $\{s\in S: as\in S\}$ to $\{s\in S:a^{-1}s\in S\}$. Since $S$ is finite, it extends to a permutation $\pi_a$ of $S$. Let $F$ act on $S$ such that $a$ acts as $\pi_a$. If a word $w$ stays in $S$, then $w$ takes $o$ to the same point in the new action as in the old one. It follows that the new action is transitive, that the generators of $H$ fix $o$, and that $x$ does not fix $o$. The stabilizer $M$ of $o$ in the new action has the required properties.
+\end{proof}
+
+The next lemma is a weak form of Schreier's index formula. The formal proof uses the following counting argument instead of a basis of the subgroup.
+
+\begin{lemma}\label{index}
+Let $F$ be free on a finite set $B$ with at least two elements, and let $E$ be a subgroup of finite index $j$ that is generated by $r$ elements. Then $j\le r$.
+\end{lemma}
+\begin{proof}
+Let $X=F/E$ and $o=E\in X$. For every function $\delta:B\times X\to\Z/2$ the group $F$ acts on $X\times\Z/2$ in such a way that $a(c,z)=(ac,\,z+\delta(a,c))$ for $a\in B$. For $w\in F$ there is a function $\delta_w:X\to\Z/2$ with $w(c,z)=(wc,\,z+\delta_w(c))$, and
+\begin{equation}\label{shift}
+\delta_{vw}(c)=\delta_w(c)+\delta_v(wc).
+\end{equation}
+Let $T$ be a set of $r$ generators of $E$, and choose representatives $v_c$ of the cosets $c\in X$. We claim that $\delta$ is determined by the values $\delta_t(o)$ for $t\in T$ and $\delta_{v_c}(o)$ for $c\in X$. As the elements of $E$ fix $o$, equation \eqref{shift} shows that $f\mapsto\delta_f(o)$ is a homomorphism on $E$, so it is determined by its values on $T$. Every $w\in F$ has the form $w=v_cf$ with $f\in E$, and $\delta_w(o)=\delta_f(o)+\delta_{v_c}(o)$. Finally, $\delta(a,c)=\delta_{av_c}(o)-\delta_{v_c}(o)$. This proves the claim. Counting gives $2^{|B|j}\le2^{r+j}$, so $j\le(|B|-1)j\le r$.
+\end{proof}
+
+\section{Countable groups}\label{sec:count}
+
+Throughout this section $G$ is locally free.
+
+\begin{lemma}\label{enlarge}
+Let $H\le F$ be finitely generated subgroups of $G$ such that $H$ has infinite index in $F$, and let $x\in F\setminus H$. Then there is a finitely generated subgroup $M$ with $H\le M\le F$, $x\notin M$ and $\gen{M,x}=F$.
+\end{lemma}
+\begin{proof}
+Take $M$ from Lemma~\ref{prime}. It is finitely generated because it has finite index in $F$. A subgroup of prime index is maximal, so $\gen{M,x}=F$.
+\end{proof}
+
+\begin{lemma}\label{infindex}
+Suppose that $G$ is not finitely generated, and let $F$ be a non-abelian finitely generated subgroup. Then $F$ has infinite index in some finitely generated subgroup $F'\ge F$.
+\end{lemma}
+\begin{proof}
+Suppose not, and let $F$ be generated by $r$ elements. Every finitely generated $F'\ge F$ is free of finite rank at least two, so $[F':F]\le r$ by Lemma~\ref{index}. Choose $F'$ such that $[F':F]$ is as large as possible, and let $g\in G\setminus F'$. Then $[\gen{F',g}:F]=[\gen{F',g}:F'][F':F]>[F':F]$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{countable}
+Let $G$ be a countable non-abelian locally free group and $1\ne x\in G$. Then there is a subgroup $H$ of $G$ with $x\notin H$ and $\gen{H,x}=G$.
+\end{proposition}
+\begin{proof}
+If $G$ is finitely generated, it is an infinite free group, and Lemma~\ref{enlarge} for the trivial subgroup and $F=G$ gives $H$. Suppose that $G$ is not finitely generated, and let $G=\{g_0,g_1,\dots\}$. Let $a,b\in G$ be elements that do not commute. We construct finitely generated subgroups $H_n\le F_n$ such that
+\[
+a,b\in F_n,\qquad x\notin H_n,\qquad\gen{H_n,x}=F_n,\qquad H_n\le H_{n+1},\qquad g_n\in F_{n+1}.
+\]
+We start with $F_0=\gen{a,b,x}$ and obtain $H_0$ from Lemma~\ref{enlarge} for the trivial subgroup. Given $F_n$ and $H_n$, Lemma~\ref{infindex} yields a finitely generated $F'\ge F_n$ in which $F_n$ has infinite index. Let $F_{n+1}=\gen{F',g_n}$. Then $H_n$ has infinite index in $F_{n+1}$, and $H_{n+1}$ exists by Lemma~\ref{enlarge}. The union $H$ of the chain $(H_n)$ omits $x$, and $\gen{H,x}$ contains all $F_n$, so it is $G$.
+\end{proof}
+
+\section{Matrices of size two}\label{sec:mat}
+
+In this section we collect what we need about $\SL$. For a non-zero vector $v\in k^2$ over a field $k$ we also write $v$ for the line that it spans, that is, for the corresponding point of $\PP(k)$. If $E$ is a subfield of $k$, a line is called \emph{$E$-rational} if it is spanned by a vector in $E^2$.
+
+\begin{lemma}\label{lines}
+Let $k$ be a field and $E\le k$ an algebraically closed subfield.
+\begin{enumerate}
+\item If $g\in\SL(E)$ fixes a line of $k^2$ that is not $E$-rational, then $g=\pm1$.
+\item If $g\in\SL(k)$ takes three different $E$-rational lines to $E$-rational lines, then $g\in\SL(E)$.
+\item If $p,q,r,s\in\SL(k)$ fix the same line, then $[[p,q],[r,s]]=1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) The line is spanned by a vector $(\xi,1)$ with $\xi\notin E$, and $g_{21}\xi^2+(g_{22}-g_{11})\xi-g_{12}=0$. Since $E$ is algebraically closed, all the coefficients are zero. So $g$ is scalar, and its determinant is $1$.
+
+(ii) Let the three lines be spanned by $w_1,w_2,w_3\in E^2$, and write $gw_i=c_iv_i$ with $v_i\in E^2$ and $c_i\in k^\times$. For $i\ne j$ we have $c_ic_j\det(v_i,v_j)=\det(w_i,w_j)\neq0$, so $c_ic_j\in E$. If $i,j,l$ are different, then $c_i^2=(c_ic_j)(c_ic_l)/(c_jc_l)\in E$, and hence $c_i\in E$. So $g$ maps the basis $w_1,w_2$ of $k^2$ to vectors in $E^2$, and its entries are in $E$.
+
+(iii) Let $z$ span the line. The commutators $[p,q]$ and $[r,s]$ fix the vector $z$. The elements of $\SL(k)$ that fix $z$ have the form $v\mapsto v+c\det(z,v)z$ with $c\in k$, and they commute with each other.
+\end{proof}
+
+\subsection*{Reduction modulo a valuation ring}
+Let $V$ be a valuation ring of a field $L$, with maximal ideal $\mathfrak m$ and residue field $\ell=V/\mathfrak m$. A non-zero vector $v\in L^2$ has a multiple in $V^2\setminus\mathfrak m^2$. The line in $\ell^2$ of its reduction does not depend on the choice of the multiple, and we denote it by $\red(v)$. For $g\in\SL(V)$ with reduction $\bar g$ we have $\red(gv)=\bar g\red(v)$. For matrices that are not in $\SL(V)$ we have the following.
+
+\begin{lemma}\label{pole}
+Let $u\in\SL(L)$ have an entry outside $V$. Then there are lines $\alpha_0,\beta_0$ in $\ell^2$ such that for all non-zero $v\in L^2$
+\[
+\red(v)\neq\beta_0\Rightarrow\red(uv)=\alpha_0,\qquad \red(v)\ne\alpha_0\Rightarrow\red(u^{-1}v)=\beta_0.
+\]
+\end{lemma}
+\begin{proof}
+Let $t$ be the inverse of an entry of $u$ whose value is maximal. Then $t\in\mathfrak m$, the matrix $tu$ has entries in $V$, and one of them is $1$. Let $N\neq0$ be its reduction. As $\det(tu)=t^2\in\mathfrak m$, the matrix $N$ has rank one. Let $\alpha_0$ be its image and $\beta_0$ its kernel. The reduction of $tu^{-1}$ is the adjugate $\adj N$, which has image $\beta_0$ and kernel $\alpha_0$. The claim follows.
+\end{proof}
+
+We shall need valuation rings with a pole at a given element. If $K\le L$ is an algebraically closed subfield and $e\in L\setminus K$, then $K$ is integrally closed in $L$, and therefore it is the intersection of the valuation rings of $L$ that contain it. So there is a valuation ring $V\supseteq K$ of $L$ with $e\notin V$. Since $K\cap\mathfrak m=0$, the field $K$ embeds in $\ell$.
+
+\subsection*{The embedding}
+That locally free groups are linear of degree two is well known and goes back to Mal'cev. We include a proof, since the formal proof contains one.
+
+\begin{proposition}\label{embed}
+Let $G$ be a locally free group. Then there are an algebraically closed field $L$ and an injective homomorphism $\iota:G\to\SL(L)$ such that $-1\notin\iota(G)$.
+\end{proposition}
+\begin{proof}
+We first show that every free group of finite rank embeds in $\SL(\C)$. Let $K\le\C$ be an algebraically closed subfield with fewer than $|\C|$ elements, for example the field of algebraic numbers, and let $e\in\C\setminus K$. Let $V\supseteq K$ be a valuation ring of $\C$ with $e\notin V$, so that $e^{-1}\in\mathfrak m$. For an integer $y\ge0$ let $h_y\in\SL(\C)$ be the matrix with eigenvectors $(1,y)$ and $(1,y+1)$ for the eigenvalues $e$ and $e^{-1}$. Its entries are
+\[
+h_y=\begin{pmatrix}(1+y)e-ye^{-1}&-e+e^{-1}\\ y(1+y)(e-e^{-1})&-ye+(1+y)e^{-1}\end{pmatrix}.
+\]
+The reduction of $e^{-1}h_y$ is a matrix of rank one with image $(1,y)$ and kernel $(1,y+1)$. As in Lemma~\ref{pole} it follows that $\red(h_yv)=(1,y)$ if $\red(v)\neq(1,y+1)$, and $\red(h_y^{-1}v)=(1,y+1)$ if $\red(v)\ne(1,y)$. The lines $(1,m)$ for $m=0,1,2,\dots$ are pairwise different because $\ell$ contains $K$ and has characteristic zero. By the ping-pong lemma, $h_0,h_2,\dots,h_{2n-2}$ are free generators of a free group for every $n\geq 2$. Free groups of rank $0$ and $1$ embed in free groups of rank $2$.
+
+Now choose an embedding $\rho_T:\gen T\to\SL(\C)$ for every finite subset $T\subseteq G$, and an ultrafilter on the set of all finite subsets of $G$ that contains $\{T: T\supseteq S\}$ for every finite $S$. For $g\in G$ let $\iota(g)$ be the class of the family $(\rho_T(g))_T$ in the ultraproduct, where we replace $\rho_T(g)$ by $1$ if $g\notin\gen T$. This is an injective homomorphism from $G$ to $\SL$ over an ultrapower of $\C$. Let $L$ be an algebraic closure of this field. It has characteristic zero.
+
+If $\iota(g)=-1$, then $g^2=1$. As $G$ is torsion-free, this gives $g=1$ and $1=-1$ in $L$, a contradiction.
+\end{proof}
+
+\section{Free letters}\label{sec:letters}
+
+Let $P$ be a subgroup of a group $G$. We say that $b\in G$ is a \emph{free letter over $P$} if $b$ has infinite order and $\gen{P,b}$ is the free product of $P$ and $\gen b$. In other words, every homomorphism from $P$ to a group $T$ extends to $\gen{P,b}$ with an arbitrary prescribed value for $b$.
+
+\begin{proposition}\label{letter}
+Let $G$ be an uncountable locally free group and $P$ a non-abelian subgroup with $|P|<|G|$. Then there is a free letter $b\in G$ over $P$.
+\end{proposition}
+
+The proof takes up the rest of this section. By Proposition~\ref{embed} we may regard $G$ as a subgroup of $\SL(L)$ that does not contain $-1$.
+
+\subsection*{A law that fails in \texorpdfstring{$P$}{P}}
+There are $p,q,r,s\in P$ with
+\begin{equation}\label{law}
+[[p^2,q^2],[r^2,s^2]]\ne1.
+\end{equation}
+Indeed, let $a,b\in P$ be elements that do not commute. The group $\gen{a,b}$ is free of rank at least two, so it maps onto the symmetric group on $\{0,1,2,3,4\}$, which is generated by the $5$-cycle $(0\,1\,2\,3\,4)$ and the transposition $(0\,1)$. Let $p,q,r,s\in\gen{a,b}$ be preimages of $(0\,1\,2)$, $(2\,3\,4)$, $(0\,1\,3)$ and $(1\,2\,4)$. A direct computation shows that the left side of \eqref{law} has a non-trivial image.
+
+\subsection*{Choice of the fields}
+Since $|G|$ is uncountable, a subset of $L$ with fewer than $|G|$ elements lies in an algebraically closed subfield with fewer than $|G|$ elements. For such a subfield $E$ the group $\SL(E)$ has fewer than $|G|$ elements as well. So we can choose algebraically closed subfields $K\le K_1\le K_2$ of $L$ with fewer than $|G|$ elements, and $g_1,g_2,u\in G$, such that
+\begin{itemize}
+\item $P\le\SL(K)$,
+\item $g_1\in\SL(K_1)\setminus\SL(K)$ and $g_2\in\SL(K_2)\setminus\SL(K_1)$,
+\item $u\notin\SL(K_2)$.
+\end{itemize}
+Let $V\supseteq K_2$ be a valuation ring of $L$ that does not contain all entries of $u$. We regard $K_2$, and with it $K$ and $K_1$, as a subfield of the residue field $\ell$. Then $\Gamma=G\cap\SL(K_2)$ acts on the lines in $\ell^2$, and $\red(gv)=g\red(v)$ for $g\in\Gamma$. Let $\alpha_0$ and $\beta_0$ be the lines of Lemma~\ref{pole} for $u$.
+
+\subsection*{Moving the lines}
+For every line $z$ of $\ell^2$ there is $p\in P$ such that $z$, $pz$ and $p^2z$ are pairwise different. Otherwise $p^2z=z$ for all $p\in P$, because $pz=z$ and $pz=p^2z$ both imply this. This contradicts \eqref{law} by Lemma~\ref{lines}(iii). Together with Lemma~\ref{lines}(ii) we obtain the following. Let $E$ be $K$ or $K_1$.
+\begin{equation}\label{move}
+\text{If $z$ is $E$-rational and $d\in\Gamma\setminus\SL(E)$, then $dpz$ is not $E$-rational for some $p\in P$.}
+\end{equation}
+
+\begin{lemma}\label{separate}
+There are $c,d\in\Gamma$ such that $\alpha=c\alpha_0$ and $\beta=d\beta_0$ are not $K$-rational and $p\alpha\ne\beta$ for all $p\in P$.
+\end{lemma}
+\begin{proof}
+Suppose first that $\alpha_0$ is $K_1$-rational. By \eqref{move} there is $c\in\{1\}\cup g_1P$ such that $c\alpha_0$ is not $K$-rational, and there is $d\in\{1\}\cup g_2P$ such that $d\beta_0$ is not $K_1$-rational, and hence not $K$-rational. Since $c\in\SL(K_1)$, the lines $pc\alpha_0$ with $p\in P$ are all $K_1$-rational, so they are different from $d\beta_0$. If $\beta_0$ is $K_1$-rational, we exchange the roles of $\alpha_0$ and $\beta_0$, and note that $p\alpha=\beta$ is equivalent to $p^{-1}\beta=\alpha$.
+
+Now suppose that neither line is $K_1$-rational. If $p\alpha_0\neq\beta_0$ for all $p\in P$, we take $c=d=1$. Otherwise let $q\in P$ with $q\alpha_0=\beta_0$, and take $c=1$ and $d=g_1$. As $g_1\in\SL(K_1)$, the line $g_1\beta_0$ is not $K_1$-rational either. Suppose that $p\alpha_0=g_1\beta_0=g_1q\alpha_0$ with $p\in P$. Then $p^{-1}g_1q\in\SL(K_1)$ fixes a line that is not $K_1$-rational, so it is $\pm1$ by Lemma~\ref{lines}(i). As $-1\notin G$, we get $g_1=pq^{-1}\in P\le\SL(K)$, a contradiction.
+\end{proof}
+
+\subsection*{Ping-pong}
+With $c$, $d$, $\alpha$ and $\beta$ as in Lemma~\ref{separate} let $b=cud^{-1}\in G$. Let $\Omega$ be the set of non-zero vectors in $L^2$, and put
+\[
+A=\{v\in\Omega:\red(v)=\alpha\},\qquad B=\{v\in\Omega:\red(v)=\beta\}.
+\]
+These sets are disjoint. By Lemma~\ref{pole} we have $b(\Omega\setminus B)\subseteq A$ and $b^{-1}(\Omega\setminus A)\subseteq B$. By induction $b^n$ takes $\Omega\setminus(A\cup B)$ into $A\cup B$ for all $n\neq0$. Let $1\ne p\in P$. By Lemma~\ref{lines}(i) $p\alpha\neq\alpha$ and $p\beta\ne\beta$, since $\alpha$ and $\beta$ are not $K$-rational and $p\neq\pm1$. By Lemma~\ref{separate} also $p\alpha\neq\beta$ and $p\beta\neq\alpha$. So $p$ takes $A\cup B$ into $\Omega\setminus(A\cup B)$. The latter set is not empty, since it contains the vector $(1,0)$. In particular $b$ has infinite order. The ping-pong lemma for the groups $P$ and $\gen b$ and the sets $\Omega\setminus(A\cup B)$ and $A\cup B$ shows that $\gen{P,b}$ is the free product of $P$ and $\gen b$. This completes the proof of Proposition~\ref{letter}.
+
+\section{Uncountable groups}\label{sec:uncount}
+
+\begin{lemma}\label{add}
+Let $H\le P$ be subgroups of a group, $x\in P\setminus H$ and $g\in P$. Let $b$ be a free letter over $P$. Then $x\notin\gen{H,\;b,\;(xb)g(xb)^{-1}}$.
+\end{lemma}
+\begin{proof}
+Let $Y=P/H\sqcup\{*\}$, where $P$ acts on $P/H$ by left multiplication and fixes $*$. Let $b$ act as the transposition that exchanges $*$ and $x^{-1}H$. As $b$ is a free letter, this gives an action of $\gen{P,b}$ on $Y$. Consider the point $o=H$. It is fixed by $H$. Since $x\notin H$, we have $o\neq x^{-1}H$, and so $b$ fixes $o$. The element $(xb)^{-1}=b^{-1}x^{-1}$ takes $o$ to $*$, which is fixed by $g$. Hence $(xb)g(xb)^{-1}$ fixes $o$. But $x$ does not fix $o$.
+\end{proof}
+
+\begin{proposition}\label{uncountable}
+Let $G$ be an uncountable non-abelian locally free group and $1\neq x\in G$. Then there is a subgroup $H$ of $G$ with $x\notin H$ and $\gen{H,x}=G$.
+\end{proposition}
+\begin{proof}
+Let $Q=\gen{a,a',x}$, where $a,a'\in G$ do not commute. Write $G=\{e_i:i\in I\}$, where $I$ is a well-ordered set all of whose proper initial segments have fewer than $|G|$ elements. By recursion on $i$ we choose a free letter $b_i\in G$ over
+\[
+P_i=\gen{Q,\;e_j\ (j\le i),\;b_j\ (j<i)}.
+\]
+This is possible by Proposition~\ref{letter}, because $P_i$ is not abelian and has fewer than $|G|$ elements. Let $r_i=(xb_i)e_i(xb_i)^{-1}$. For a finite set $s\subseteq I$ let $H_s$ be the subgroup generated by $b_i$ and $r_i$ for $i\in s$. We show by induction on $|s|$ that $x\notin H_s$. For $s=\varnothing$ this holds because $x\neq1$. Otherwise let $i$ be the largest element of $s$, and let $s'=s\setminus\{i\}$. Then $H_{s'}\le P_i$ and $x\notin H_{s'}$, and Lemma~\ref{add} for $H_{s'}$, $P_i$, $e_i$ and $b_i$ gives $x\notin H_s$.
+
+Let $H$ be the union of all $H_s$. It is a subgroup because $H_s$ and $H_{s'}$ are contained in $H_{s\cup s'}$, and $x\notin H$. Moreover, $\gen{H,x}$ contains $e_i=(xb_i)^{-1}r_i(xb_i)$ for all $i\in I$, so it is $G$.
+\end{proof}
+
+Theorem~\ref{main} follows from Lemma~\ref{zorn} together with Propositions~\ref{countable} and~\ref{uncountable}.
+
+\section{The formal statement}\label{sec:lean}
+
+The proof has been formalized in Lean~4 with mathlib, both in version 4.36.0. The statement uses mathlib's definitions of finitely generated subgroups, free groups and the Frattini subgroup. The last of these is the intersection of all maximal subgroups, which is the whole group if there are none. Only the following definition was added.
+\begin{verbatim}
+def IsLocallyFreeGroup (G : Type u) [Group G] : Prop :=
+  ∀ H : Subgroup G, H.FG → IsFreeGroup H
+\end{verbatim}
+Theorem~\ref{main} and the answer to Wiegold's question then read as follows.
+\begin{verbatim}
+theorem frattini_eq_bot_of_locallyFree {G : Type u} [Group G]
+    (hloc : IsLocallyFreeGroup G) (hnonab : ¬ IsMulCommutative G) :
+    frattini G = ⊥
+
+theorem not_exists_locallyFree_nonabelian_nontrivial_frattini :
+    ¬ ∃ (G : Type u) (_ : Group G),
+      IsLocallyFreeGroup G ∧ ¬ IsMulCommutative G ∧ frattini G ≠ ⊥
+\end{verbatim}
+There is no restriction on the cardinality of $G$, and the universe \texttt{u} is arbitrary. The proof uses only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\begin{table}[h]
+\begin{tabular}{ll}
+\toprule
+In this paper & In Lean\\
+\midrule
+Lemma~\ref{prime} & \lean{FreeGroup.exists\_prime\_index}\\
+Lemma~\ref{index} & \lean{index\_le\_card}\\
+Lemma~\ref{enlarge} & \lean{exists\_sup\_zpowers\_eq}\\
+Lemma~\ref{infindex} & \lean{exists\_relIndex\_eq\_zero}\\
+Proposition~\ref{countable} & \lean{exists\_notMem\_sup\_eq\_top\_of\_countable}\\
+Lemma~\ref{lines} & \lean{eq\_one\_or\_neg\_one}, \lean{over\_of\_three}, \lean{commutator\_commute}\\
+Lemma~\ref{pole} & \lean{exists\_scaling}, \lean{exists\_image\_kernel} (ingredients)\\
+Proposition~\ref{embed} & \lean{IsLocallyFreeGroup.exists\_embedding}\\
+Condition \eqref{law} & \lean{IsLocallyFreeGroup.exists\_law\_ne\_one}\\
+Lemma~\ref{separate} & \lean{exists\_separated}\\
+Proposition~\ref{letter} & \lean{exists\_isFreeLetter}\\
+Lemma~\ref{add} & \lean{IsFreeLetter.notMem}\\
+Proposition~\ref{uncountable} & \lean{exists\_notMem\_sup\_eq\_top\_of\_freeLetters}\\
+Lemma~\ref{zorn} and Theorem~\ref{main} & \lean{frattini\_eq\_bot\_of\_locallyFree}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The main steps and their names in the formal proof.}
+\end{table}
+
+Some of the Lean statements in the table are more general than those in this paper. The theorem \lean{exists\_isFreeLetter} assumes the embedding and condition~\eqref{law} instead of local freeness, and \lean{exists\_notMem\_sup\_eq\_top\_of\_freeLetters} assumes that free letters exist. The two are combined, together with Proposition~\ref{countable}, in \lean{IsLocallyFreeGroup.exists\_notMem\_sup\_eq\_top}. The formal proof has also been checked with Comparator, which compares it with a separate file that contains only the definition and the two statements.
+
+\begin{thebibliography}{Kou}
+\bibitem[GG]{GG} T.~Gelander and Y.~Glasner, \emph{Countable primitive groups}, Geom. Funct. Anal. \textbf{17} (2008), 1479--1523. \href{https://arxiv.org/abs/math/0503001}{arXiv:math/0503001}.
+\bibitem[Hen]{Hen} A.~Henriksson, \emph{The Frattini subgroup of a non-abelian locally free group is trivial}, preprint, Zenodo, December 2026. \href{https://doi.org/10.5281/zenodo.24878978}{doi:10.5281/zenodo.24878978}.
+\bibitem[Kou]{Kou} E.~I.~Khukhro and V.~D.~Mazurov (eds.), \emph{Unsolved problems in group theory. The Kourovka notebook}. \href{https://arxiv.org/abs/1401.0300}{arXiv:1401.0300}.
+\bibitem[Nis]{Nis} T.~Nishinaka, \emph{Uncountable locally free groups and their group rings}. \href{https://arxiv.org/abs/1601.00295}{arXiv:1601.00295}.
+\bibitem[Pos]{Poss} S.~Poss, \emph{The Frattini subgroup of locally free groups}, Math. Z. \textbf{141} (1975), 199--204.
+\end{thebibliography}
+\end{document}

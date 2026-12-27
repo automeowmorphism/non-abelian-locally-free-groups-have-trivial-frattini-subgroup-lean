@@ -1,0 +1,9 @@
+{
+  "challenge_module": "FrattiniChallenge",
+  "solution_module": "Frattini",
+  "theorem_names": [
+    "frattini_eq_bot_of_locallyFree",
+    "not_exists_locallyFree_nonabelian_nontrivial_frattini"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
