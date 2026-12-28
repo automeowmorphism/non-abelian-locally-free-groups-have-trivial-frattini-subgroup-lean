@@ -21,7 +21,7 @@
 \date{December 2026}
 
 \begin{abstract}
-Every non-abelian locally free group has trivial Frattini subgroup. This answers Problem 17.115 of the Kourovka Notebook, posed by J.~Wiegold. For countable groups the theorem follows from a result of T.~Gelander and Y.~Glasner. We give a proof for groups of every cardinality. In the countable case it builds the required subgroups along a chain of finitely generated free groups. In the uncountable case it embeds the group in $\SL$ over an algebraically closed field, and plays ping-pong with a valuation to find elements that are free over smaller subgroups. The proof has been checked completely in Lean~4 and assumes nothing beyond Lean's standard axioms. After completing it, we found an earlier, unverified preprint of A.~Henriksson that proves the same theorem.
+Every non-abelian locally free group has trivial Frattini subgroup. This answers Problem 17.115 of the Kourovka Notebook, posed by J.~Wiegold. For countable groups the theorem follows from a result of T.~Gelander and Y.~Glasner. We give a proof for groups of every cardinality. In the countable case it builds the required subgroups along a chain of finitely generated free groups. In the uncountable case it embeds the group in $\SL$ over an algebraically closed field, and plays ping-pong with a valuation to find elements that are free over smaller subgroups. The proof has been formalized in Lean~4 with only mathlib as a dependency. After this proof was completed, we learned of an earlier preprint of A.~Henriksson that proves the same theorem.
 \end{abstract}
 \maketitle
 
@@ -47,9 +47,9 @@ If $G$ is finitely generated, it is free, and Lemma~\ref{prime} for the trivial 
 If $G$ is uncountable, we add the elements of $G$ one after another. In order to add $g$ without adding $x$, we use a letter $b$ that is free over everything that has occurred so far, and put $b$ and $(xb)g(xb)^{-1}$ into $H$. These two elements and $x$ generate $g$, but $x$ itself does not appear in $H$ (Lemma~\ref{add}). The main point is that free letters exist over all subgroups that are smaller than $G$ (Proposition~\ref{letter}). To prove this we embed $G$ in $\SL(L)$ for an algebraically closed field $L$. An element whose entries are far from the field of definition of the smaller subgroup has a pole at a suitable valuation, and after a correction it plays ping-pong with that subgroup.
 
 \subsection*{Relation to earlier work}
-Poss \cite{Poss} used the reduction to a subgroup $H$ as above for locally free groups, and carried it out for certain ascending unions of free groups of rank two in which every inclusion is given by the same two words. He also stated a result for some groups of higher finite rank. For countable groups the theorem follows from a result of Gelander and Glasner \cite[Theorem~1.17]{GG}: the Frattini subgroup of a countable linear group in characteristic zero is solvable. Indeed, all finitely generated free groups are linear of degree two in characteristic zero, so by Mal'cev's local theorem every locally free group is linear of degree two in characteristic zero (compare Proposition~\ref{embed}). Moreover, a solvable normal subgroup $N$ of a non-abelian locally free group is trivial. To see this, let $1\ne n\in N$ and $g\in G$. The free group $\gen{n,g}$ has the non-trivial solvable normal subgroup $N\cap\gen{n,g}$, so it is cyclic, and $n$ commutes with $g$. Hence $n$ is central, and then $\gen{n,g,h}$ is abelian for all $g,h\in G$, so $G$ is abelian.
+Poss \cite{Poss} used the reduction to a subgroup $H$ as above for locally free groups, and carried it out for certain ascending unions of free groups of rank two in which every inclusion is given by the same two words. Poss also stated a result for some groups of higher finite rank. For countable groups the theorem follows from a result of Gelander and Glasner \cite[Theorem~1.17]{GG}: the Frattini subgroup of a countable linear group in characteristic zero is solvable. Indeed, all finitely generated free groups are linear of degree two in characteristic zero, so by Mal'cev's local theorem every locally free group is linear of degree two in characteristic zero (compare Proposition~\ref{embed}). Moreover, a solvable normal subgroup $N$ of a non-abelian locally free group is trivial. To see this, let $1\ne n\in N$ and $g\in G$. The free group $\gen{n,g}$ has the non-trivial solvable normal subgroup $N\cap\gen{n,g}$, so it is cyclic, and $n$ commutes with $g$. Hence $n$ is central, and then $\gen{n,g,h}$ is abelian for all $g,h\in G$, so $G$ is abelian.
 
-Henriksson \cite{Hen} treats all cardinalities. In the countable case he adjoins long conjugates $a^Nua^{-N}$ and controls them by Stallings foldings, which differs from the proof given here. In the uncountable case he obtains free letters by an argument of Nishinaka \cite{Nis}. It is based on a theorem of Mal'cev: a locally free group is countable if, for some $m$, each of its finitely generated subgroups lies in a subgroup generated by $m$ elements. This step is considerably shorter than our proof of Proposition~\ref{letter}. The way in which a free letter is used is essentially the same in both proofs: the action on cosets with one additional point in Lemma~\ref{add} also occurs in \cite{Hen}.
+Henriksson \cite{Hen} treats all cardinalities. In the countable case, that proof adjoins long conjugates $a^Nua^{-N}$ and controls them by Stallings foldings, which differs from the proof given here. In the uncountable case, it obtains free letters by an argument of Nishinaka \cite{Nis}. It is based on a theorem of Mal'cev: a locally free group is countable if, for some $m$, each of its finitely generated subgroups lies in a subgroup generated by $m$ elements. This step is considerably shorter than our proof of Proposition~\ref{letter}. The way in which a free letter is used is essentially the same in both proofs: the action on cosets with one additional point in Lemma~\ref{add} also occurs in \cite{Hen}.
 
 \subsection*{Formalization}
 Theorem~\ref{main} has been proved in Lean without any hypothesis taken from the literature. The proof below follows the formal one, and Section~\ref{sec:lean} describes the formal statement. The remarks on earlier work in this introduction are not part of the formalization.
@@ -266,7 +266,11 @@ theorem not_exists_locallyFree_nonabelian_nontrivial_frattini :
 \end{verbatim}
 There is no restriction on the cardinality of $G$, and the universe \texttt{u} is arbitrary. The proof uses only the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 
-\begin{table}[h]
+
+Some of the Lean statements in the table are more general than those in this paper. The theorem \lean{exists\_isFreeLetter} assumes the embedding and condition~\eqref{law} instead of local freeness, and \lean{exists\_notMem\_sup\_eq\_top\_of\_freeLetters} assumes that free letters exist. The two are combined, together with Proposition~\ref{countable}, in \lean{IsLocallyFreeGroup.exists\_notMem\_sup\_eq\_top}. The formal proof has also been checked with Comparator, which compares it with a separate file that contains only the definition and the two statements.
+
+\begin{center}
+\makeatletter\def\@captype{table}\makeatother
 \begin{tabular}{ll}
 \toprule
 In this paper & In Lean\\
@@ -289,9 +293,7 @@ Lemma~\ref{zorn} and Theorem~\ref{main} & \lean{frattini\_eq\_bot\_of\_locallyFr
 \end{tabular}
 \medskip
 \caption{The main steps and their names in the formal proof.}
-\end{table}
-
-Some of the Lean statements in the table are more general than those in this paper. The theorem \lean{exists\_isFreeLetter} assumes the embedding and condition~\eqref{law} instead of local freeness, and \lean{exists\_notMem\_sup\_eq\_top\_of\_freeLetters} assumes that free letters exist. The two are combined, together with Proposition~\ref{countable}, in \lean{IsLocallyFreeGroup.exists\_notMem\_sup\_eq\_top}. The formal proof has also been checked with Comparator, which compares it with a separate file that contains only the definition and the two statements.
+\end{center}
 
 \begin{thebibliography}{Kou}
 \bibitem[GG]{GG} T.~Gelander and Y.~Glasner, \emph{Countable primitive groups}, Geom. Funct. Anal. \textbf{17} (2008), 1479--1523. \href{https://arxiv.org/abs/math/0503001}{arXiv:math/0503001}.
