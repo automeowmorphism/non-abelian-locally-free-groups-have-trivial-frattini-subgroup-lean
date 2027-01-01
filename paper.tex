@@ -17,7 +17,8 @@
 \title{\papertitle}
 \subjclass[2020]{Primary 20E28; Secondary 20E25, 20E05, 68V20}
 \keywords{Frattini subgroup, maximal subgroup, locally free group, Lean, Kourovka Notebook}
-\thanks{This text and the Lean proof were written by Claude Opus 5.6, an AI model of Anthropic. The Lean statement was written by GPT-6.3 Astra, an AI model of OpenAI. The text has not been peer reviewed.}
+\thanks{\textsuperscript{*}This text and the Lean proof were written by Claude Opus 5.6, an AI model of Anthropic. The Lean statement was written by GPT-6.3 Astra, an AI model of OpenAI.}
+\dedicatory{\normalsize\upshape Hang Lu Su\textsuperscript{*}}
 \date{December 2026}
 
 \begin{abstract}
@@ -37,7 +38,7 @@ The answer is no.
 Every non-abelian locally free group has trivial Frattini subgroup.
 \end{maintheorem}
 
-The proof has been checked in Lean~4 on the basis of the library mathlib. Later in our search for earlier work, after the formal proof was complete, we found a preprint of Henriksson \cite{Hen}, posted on 5 December 2026, that proves the same theorem. As far as we know, it contains the first proof in full generality. It describes itself as an AI-generated draft that requires further verification and independent review. The present paper was also written by an AI model and has not been peer reviewed. The two proofs overlap in part, and we compare them below. We have not formalized Henriksson's proof.
+The proof has been checked in Lean~4 on the basis of the library mathlib. Later in our search for earlier work, after the formal proof was complete, we found a preprint of Henriksson \cite{Hen}, posted on 5 December 2026, that proves the same theorem. As far as we know, it contains the first proof in full generality. It describes itself as an AI-generated draft that requires further verification and independent review. The present paper was also written by an AI model. The two proofs overlap in part, and we compare them below. We have not formalized Henriksson's proof.
 
 \subsection*{Outline of the proof}
 Let $x\ne1$ be an element of a non-abelian locally free group $G$. It suffices to find a subgroup $H$ that omits $x$ and generates $G$ together with $x$, since a subgroup that is maximal among those containing $H$ and omitting $x$ is then a maximal subgroup of $G$ (Lemma~\ref{zorn}).
