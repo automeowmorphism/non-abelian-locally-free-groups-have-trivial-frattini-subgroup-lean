@@ -1,6 +1,6 @@
 # On the Frattini subgroup of locally free groups
 
-[Paper](paper.pdf) · [Lean statement](FrattiniChallenge.lean) · [Lean proof](Frattini)
+[Hexagon publication](https://hexagonmath.org/2612.09704) · [Paper](paper.pdf) · [Lean statement](FrattiniChallenge.lean) · [Lean proof](Frattini)
 
 This repository proves in Lean 4 that every non-abelian locally free group has trivial Frattini subgroup. After this proof was completed, we learned of an earlier [preprint by Adam Henriksson](https://doi.org/10.5281/zenodo.24878978), posted on 5 December 2026, that proves the same theorem.
 
